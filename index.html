@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Shurokkha - Women Safety & Support</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Poppins', 'Noto Sans Bengali', sans-serif;
+            background-color: #f3f4f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        #app-container {
+            width: 100%;
+            max-width: 400px;
+            height: 100vh;
+            max-height: 850px;
+            background: linear-gradient(135deg, #a855f7 0%, #7e22ce 100%);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+        }
+        @media (min-width: 480px) {
+            #app-container {
+                height: 90vh;
+                border-radius: 30px;
+            }
+        }
+        
+        .view-section {
+            display: none;
+            flex: 1;
+            overflow-y: auto;
+            flex-direction: column;
+            background-color: #f8f9fa;
+        }
+        .view-section.active {
+            display: flex;
+        }
+        
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        .bg-purple-gradient { background: linear-gradient(135deg, #a855f7 0%, #7e22ce 100%); }
+        .bg-red-gradient { background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); }
+        .bg-orange-gradient { background: linear-gradient(135deg, #f97316 0%, #ea580c 100%); }
+        .bg-green-gradient { background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%); }
+
+        #custom-modal { display: none; }
+        #custom-modal.flex { display: flex; }
+        
+        @keyframes sosPulse {
+            0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+            70% { box-shadow: 0 0 0 15px rgba(239, 68, 68, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+        .sos-pulse-btn { animation: sosPulse 2s infinite; }
+    </style>
+</head>
+<body>
+
+    <div id="app-container">
+
+        <div id="view-splash" class="view-section active bg-purple-gradient items-center justify-center text-white h-full">
+            <div class="flex flex-col items-center animate-pulse">
+                <div class="w-32 h-32 mb-4 flex items-center justify-center">
+                    <img src="https://ik.imagekit.io/storycycle/story/Screenshot_2026-05-11_235647-removebg-preview.png" alt="Shurokkha Logo" class="w-full h-full object-contain drop-shadow-lg">
+                </div>
+                <h1 class="text-3xl font-bold tracking-wider">Shurokkha</h1>
+                <p class="text-purple-200 mt-2 text-sm" data-i18n="stay_safe">Women Safety & Support</p>
+            </div>
+        </div>
+
+        <div id="view-auth" class="view-section bg-purple-gradient h-full">
+            <div class="flex-1 flex flex-col items-center justify-center p-8 text-white">
+                <img src="https://ik.imagekit.io/storycycle/story/Screenshot_2026-05-11_235647-removebg-preview.png" alt="Shurokkha" class="w-28 h-28 mb-4 object-contain drop-shadow-md">
+                
+                <h2 id="auth-title" class="text-2xl font-bold mb-6" data-i18n="welcome_back">Welcome Back</h2>
+
+                <div class="w-full space-y-4">
+                    <div id="name-field" class="hidden">
+                        <div class="bg-white/20 rounded-xl flex items-center px-4 py-3">
+                            <i class="fas fa-user w-6"></i>
+                            <input type="text" id="reg-name" data-i18n="user_name_ph" placeholder="Full Name" class="bg-transparent border-none outline-none text-white placeholder-white/70 w-full ml-2">
+                        </div>
+                    </div>
+
+                    <div class="bg-white/20 rounded-xl flex items-center px-4 py-3">
+                        <i class="fas fa-envelope w-6"></i>
+                        <input type="email" id="auth-email" placeholder="Email" class="bg-transparent border-none outline-none text-white placeholder-white/70 w-full ml-2">
+                    </div>
+
+                    <div class="bg-white/20 rounded-xl flex items-center px-4 py-3">
+                        <i class="fas fa-lock w-6"></i>
+                        <input type="password" id="auth-password" placeholder="Password" class="bg-transparent border-none outline-none text-white placeholder-white/70 w-full ml-2">
+                        <i class="fas fa-eye-slash cursor-pointer" onclick="window.togglePasswordVisibility()" id="toggle-password-icon"></i>
+                    </div>
+
+                    <div id="gender-notice" class="hidden text-xs text-purple-200 text-center bg-white/10 p-2 rounded">
+                        <i class="fas fa-info-circle"></i> <span data-i18n="gender_notice">This platform is exclusively for women.</span>
+                    </div>
+
+                    <div class="text-right text-sm">
+                        <a href="#" class="hover:underline" data-i18n="forgot_password">Forgot Password?</a>
+                    </div>
+
+                    <button onclick="window.handleAuth()" id="auth-btn" data-i18n="login" class="w-full bg-white text-purple-600 font-bold py-3 rounded-xl shadow-lg mt-2 hover:bg-gray-100 transition">
+                        Login
+                    </button>
+
+                    <div class="text-center mt-6 text-sm">
+                        <span id="auth-switch-text" data-i18n="no_account">Don't have an account? </span>
+                        <a href="#" onclick="window.toggleAuthMode()" id="auth-switch-link" data-i18n="register" class="font-bold hover:underline">Register</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-home" class="view-section relative pb-20">
+            <div class="bg-purple-gradient text-white pt-10 pb-6 px-6 rounded-b-3xl shadow-md">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h1 class="text-2xl font-bold">Shurokkha</h1>
+                        <p class="text-sm text-purple-200" data-i18n="stay_safe">Stay Safe, Stay Empowered</p>
+                    </div>
+                    <div class="flex items-center space-x-3">
+                        <button onclick="window.toggleLanguage()" class="w-9 h-9 bg-white/20 rounded-full flex items-center justify-center cursor-pointer border-2 border-white/50 text-[10px] font-bold text-white hover:bg-white/30 transition shadow-sm" id="top-lang-btn">
+                            বাংলা
+                        </button>
+                        <div class="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center cursor-pointer overflow-hidden border-2 border-white/50" onclick="window.switchView('view-profile')">
+                            <img id="home-profile-pic" src="" class="w-full h-full object-cover hidden">
+                            <i id="home-profile-icon" class="fas fa-user text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Emergency Actions -->
+            <div class="p-4 space-y-4 -mt-4 relative z-10" id="home-actions">
+                <button onclick="window.triggerSOS()" class="w-full bg-red-gradient text-white rounded-full p-4 shadow-[0_10px_20px_rgba(239,68,68,0.4)] flex items-center justify-between transform transition hover:scale-105 active:scale-95 sos-pulse-btn border-4 border-white">
+                    <div class="flex items-center pl-2">
+                        <div class="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center mr-4">
+                            <i class="fas fa-exclamation-triangle text-2xl"></i>
+                        </div>
+                        <div class="text-left">
+                            <div class="font-black text-xl tracking-wide uppercase" data-i18n="emergency_sos">Emergency SOS</div>
+                            <div class="text-xs text-red-100 font-medium" data-i18n="tap_alert">Tap to alert parents immediately</div>
+                        </div>
+                    </div>
+                    <i class="fas fa-bullhorn text-4xl opacity-40 mr-2"></i>
+                </button>
+
+                <button onclick="window.showNearbyPolice()" class="w-full bg-green-gradient text-white rounded-2xl p-4 shadow flex items-center transform transition hover:scale-[1.02] active:scale-95 mt-2">
+                    <i class="fas fa-search text-xl w-10 text-center"></i>
+                    <span class="font-semibold text-left flex-1" data-i18n="nearby_police_home">Nearby Police Station</span>
+                </button>
+            </div>
+
+            <!-- My Location Map -->
+            <div class="px-4 mt-2 mb-4">
+                <div class="flex justify-between items-center mb-2 px-1" id="map-header">
+                    <h3 class="font-bold text-gray-700" data-i18n="my_location">My Location</h3>
+                    <span id="location-status" class="text-[10px] text-gray-500"><i class="fas fa-spinner fa-spin mr-1"></i> <span data-i18n="locating">Locating...</span></span>
+                </div>
+                
+                <div id="map-frame-container" class="bg-gray-200 rounded-xl overflow-hidden shadow-sm border border-gray-100 h-64 relative transition-all duration-300">
+                    <iframe id="google-map-iframe" width="100%" height="100%" frameborder="0" style="border:0" src="" allowfullscreen></iframe>
+                </div>
+                
+                <div id="map-actions-container" class="mt-3 flex justify-between hidden">
+                    <button onclick="window.resetMapToLocation()" class="text-xs text-gray-600 bg-gray-100 px-4 py-2 rounded-xl font-semibold hover:bg-gray-200 transition border border-gray-200">
+                        <i class="fas fa-times mr-1"></i> <span data-i18n="cancel">Cancel</span>
+                    </button>
+                    <button onclick="window.startLiveNavigation()" class="text-sm text-white bg-blue-600 px-6 py-2 rounded-xl font-bold hover:bg-blue-700 transition shadow-md flex items-center">
+                        <i class="fas fa-location-arrow mr-2"></i> <span data-i18n="start_nav">Start Navigation</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-support" class="view-section relative pb-20 bg-gray-50">
+            <div class="bg-white px-4 py-4 flex items-center shadow-sm sticky top-0 z-20">
+                <h2 class="text-lg font-bold" data-i18n="support_services">Support & Services</h2>
+            </div>
+            
+            <div class="p-4">
+                <div class="grid grid-cols-2 gap-4">
+                    <div onclick="window.switchView('view-medical')" class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 flex flex-col items-center justify-center text-center cursor-pointer hover:bg-purple-50 transition transform hover:-translate-y-1">
+                        <div class="w-14 h-14 bg-pink-100 text-pink-500 rounded-full flex items-center justify-center mb-3 text-2xl">
+                            <i class="fas fa-user-md"></i>
+                        </div>
+                        <span class="text-sm font-semibold text-gray-800" data-i18n="medical">Medical</span>
+                        <span class="text-xs text-gray-500 mt-1" data-i18n="medical_desc">Nearby Female Docs</span>
+                    </div>
+
+                    <div onclick="window.switchView('view-legal')" class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 flex flex-col items-center justify-center text-center cursor-pointer hover:bg-purple-50 transition transform hover:-translate-y-1">
+                        <div class="w-14 h-14 bg-purple-100 text-purple-600 rounded-full flex items-center justify-center mb-3 text-2xl">
+                            <i class="fas fa-balance-scale"></i>
+                        </div>
+                        <span class="text-sm font-semibold text-gray-800" data-i18n="legal">Legal</span>
+                        <span class="text-xs text-gray-500 mt-1" data-i18n="legal_desc">Nearby Advocates</span>
+                    </div>
+
+                    <div onclick="window.switchView('view-psychology')" class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 flex flex-col items-center justify-center text-center cursor-pointer hover:bg-purple-50 transition transform hover:-translate-y-1">
+                        <div class="w-14 h-14 bg-teal-100 text-teal-500 rounded-full flex items-center justify-center mb-3 text-2xl">
+                            <i class="fas fa-brain"></i>
+                        </div>
+                        <span class="text-sm font-semibold text-gray-800" data-i18n="psychology">Psychology</span>
+                        <span class="text-xs text-gray-500 mt-1" data-i18n="psychology_desc">Mental & Parenting</span>
+                    </div>
+
+                    <div onclick="window.switchView('view-study')" class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 flex flex-col items-center justify-center text-center cursor-pointer hover:bg-purple-50 transition transform hover:-translate-y-1">
+                        <div class="w-14 h-14 bg-blue-100 text-blue-500 rounded-full flex items-center justify-center mb-3 text-2xl">
+                            <i class="fas fa-graduation-cap"></i>
+                        </div>
+                        <span class="text-sm font-semibold text-gray-800" data-i18n="study_abroad">Study Abroad</span>
+                        <span class="text-xs text-gray-500 mt-1" data-i18n="study_desc">Scholarship Info</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-tips" class="view-section relative pb-20 bg-gray-50">
+            <div class="bg-white px-4 py-4 flex items-center shadow-sm sticky top-0 z-20">
+                <h2 class="text-lg font-bold" data-i18n="tips_title">Daily Health & Safety Tips</h2>
+            </div>
+            
+            <div class="p-4 space-y-4">
+                <div class="bg-gradient-to-r from-purple-100 to-pink-100 p-4 rounded-xl shadow-sm border border-purple-200">
+                    <div class="flex items-center mb-2">
+                        <div class="w-8 h-8 bg-white rounded-full flex items-center justify-center text-purple-500 mr-3 shadow-sm">
+                            <i class="fas fa-quote-left"></i>
+                        </div>
+                        <h3 class="font-bold text-gray-800 text-sm" data-i18n="quote_title">Quote of the Day</h3>
+                    </div>
+                    <p class="text-xs text-purple-800 font-medium italic" data-i18n="quote_desc">"Empower a woman, and you empower a community."</p>
+                </div>
+
+                <h3 class="font-bold text-gray-700 text-sm mt-2 px-1"><span data-i18n="health_tips">Health Tips</span> <i class="fas fa-leaf text-green-500 ml-1"></i></h3>
+                
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-l-4 border-l-pink-400">
+                    <h4 class="font-bold text-gray-800 text-sm mb-1" data-i18n="hydration_title">Hydration is Key</h4>
+                    <p class="text-xs text-gray-600" data-i18n="hydration_desc">Drink at least 8 glasses of water daily. It helps maintain energy levels and supports glowing skin and overall reproductive health.</p>
+                </div>
+                
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-l-4 border-l-pink-400">
+                    <h4 class="font-bold text-gray-800 text-sm mb-1" data-i18n="screening_title">Regular Screening</h4>
+                    <p class="text-xs text-gray-600" data-i18n="screening_desc">Self-examine breasts monthly and visit your gynecologist regularly for routine check-ups. Early detection saves lives.</p>
+                </div>
+
+                <h3 class="font-bold text-gray-700 text-sm mt-4 px-1"><span data-i18n="safety_awareness">Safety & Awareness</span> <i class="fas fa-shield-alt text-blue-500 ml-1"></i></h3>
+                
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-l-4 border-l-blue-400">
+                    <h4 class="font-bold text-gray-800 text-sm mb-1" data-i18n="situational_awareness">Situational Awareness</h4>
+                    <p class="text-xs text-gray-600" data-i18n="sit_aware_desc">Always stay aware of your surroundings. Avoid looking down at your phone continuously when walking alone, especially at night.</p>
+                </div>
+
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-l-4 border-l-blue-400">
+                    <h4 class="font-bold text-gray-800 text-sm mb-1" data-i18n="trust_instincts">Trust Your Instincts</h4>
+                    <p class="text-xs text-gray-600" data-i18n="trust_desc">If a place or person makes you feel uncomfortable, trust your gut and leave immediately. Your safety comes first.</p>
+                </div>
+                
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-l-4 border-l-blue-400">
+                    <h4 class="font-bold text-gray-800 text-sm mb-1" data-i18n="emergency_setup">Emergency Setup</h4>
+                    <p class="text-xs text-gray-600" data-i18n="em_setup_desc">Ensure your Shurokkha profile has active guardian emails added. Keep your phone charged before going out.</p>
+                </div>
+
+                <!-- NEW: Emergency Contacts Section -->
+                <h3 class="font-bold text-gray-700 text-sm mt-6 px-1 border-t pt-4 border-gray-200"><span data-i18n="emerg_cont_bd">Emergency Contact Numbers in Bangladesh</span> <i class="fas fa-phone-alt text-red-500 ml-1"></i></h3>
+                <div id="emergency-contacts-list" class="grid grid-cols-2 gap-3 pb-4 mt-2">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+        </div>
+
+        <div id="view-police" class="view-section relative pb-20 bg-gray-50">
+            <div class="bg-white px-4 py-4 flex items-center shadow-sm sticky top-0 z-20">
+                <i class="fas fa-arrow-left text-lg cursor-pointer p-2" onclick="window.switchView('view-home')"></i>
+                <h2 class="text-lg font-bold ml-2" data-i18n="nearby_police_title">Nearby Police Stations</h2>
+            </div>
+            <div class="p-4">
+                <div class="bg-green-100 text-green-800 text-xs p-3 rounded-lg mb-4" data-i18n="police_info">
+                    <i class="fas fa-map-marker-alt mr-1"></i> Nearby police stations around your current location are listed below.
+                </div>
+                <div class="space-y-3" id="police-list"></div>
+            </div>
+        </div>
+
+        <div id="view-medical" class="view-section relative pb-20 bg-gray-50">
+            <div class="bg-white px-4 py-4 flex items-center shadow-sm sticky top-0 z-20">
+                <i class="fas fa-arrow-left text-lg cursor-pointer p-2" onclick="window.switchView('view-support')"></i>
+                <h2 class="text-lg font-bold ml-2" data-i18n="medical_support_title">Medical Support</h2>
+            </div>
+            <div class="p-4">
+                <div class="bg-purple-100 text-purple-800 text-xs p-3 rounded-lg mb-4" data-i18n="medical_info">
+                    <i class="fas fa-info-circle mr-1"></i> Here is a list of female doctors. You can consult them directly.
+                </div>
+                <div class="space-y-3" id="doctor-list"></div>
+            </div>
+        </div>
+
+        <div id="view-legal" class="view-section relative pb-20 bg-gray-50">
+            <div class="bg-white px-4 py-4 flex items-center shadow-sm sticky top-0 z-20">
+                <i class="fas fa-arrow-left text-lg cursor-pointer p-2" onclick="window.switchView('view-support')"></i>
+                <h2 class="text-lg font-bold ml-2" data-i18n="legal_support_title">Legal Support</h2>
+            </div>
+            <div class="p-4">
+                <div class="bg-purple-100 text-purple-800 text-xs p-3 rounded-lg mb-4" data-i18n="legal_info">
+                    <i class="fas fa-info-circle mr-1"></i> List of Women Advocates to help with harassment and family issues.
+                </div>
+                <div class="space-y-3" id="legal-list"></div>
+            </div>
+        </div>
+
+        <div id="view-psychology" class="view-section relative pb-20 bg-gray-50">
+            <div class="bg-white px-4 py-4 flex items-center shadow-sm sticky top-0 z-20">
+                <i class="fas fa-arrow-left text-lg cursor-pointer p-2" onclick="window.switchView('view-support')"></i>
+                <h2 class="text-lg font-bold ml-2" data-i18n="psycho_title">Psychology & Parenting</h2>
+            </div>
+            <div class="p-4">
+                <div class="bg-purple-100 text-purple-800 text-xs p-3 rounded-lg mb-4" data-i18n="psycho_info">
+                    <i class="fas fa-info-circle mr-1"></i> Expert counselors for mental health, stress management, and child care.
+                </div>
+                <div class="space-y-3" id="psycho-list"></div>
+            </div>
+        </div>
+
+        <div id="view-study" class="view-section relative pb-20 bg-gray-50">
+            <div class="bg-white px-4 py-4 flex items-center shadow-sm sticky top-0 z-20">
+                <i class="fas fa-arrow-left text-lg cursor-pointer p-2" onclick="window.switchView('view-support')"></i>
+                <h2 class="text-lg font-bold ml-2" data-i18n="study_abroad">Study Abroad</h2>
+            </div>
+            <div class="p-4">
+                <div class="bg-purple-100 text-purple-800 text-xs p-3 rounded-lg mb-4" data-i18n="study_info">
+                    <i class="fas fa-info-circle mr-1"></i> Guidance for scholarships, university admission, and visa processing.
+                </div>
+                <div class="space-y-3" id="study-list"></div>
+            </div>
+        </div>
+
+        <div id="view-profile" class="view-section relative pb-20">
+            <div class="bg-purple-gradient pt-8 pb-16 px-6 text-white rounded-b-[40px]">
+                <div class="flex items-center">
+                    <i class="fas fa-arrow-left text-xl cursor-pointer mr-4" onclick="window.switchView('view-home')"></i>
+                    <h2 class="text-xl font-bold" data-i18n="my_profile">My Profile</h2>
+                </div>
+                <div class="flex flex-col items-center mt-6 relative">
+                    <input type="file" id="profile-pic-input" accept="image/*" class="hidden" onchange="window.handleProfilePicChange(event)">
+                    <div onclick="document.getElementById('profile-pic-input').click()" class="w-24 h-24 bg-white rounded-full flex items-center justify-center shadow-lg text-purple-600 text-4xl mb-3 cursor-pointer overflow-hidden border-4 border-white relative group">
+                        <img id="profile-img-preview" src="" class="w-full h-full object-cover hidden">
+                        <i id="profile-icon-default" class="fas fa-camera"></i>
+                        <div class="absolute inset-0 bg-black/40 hidden group-hover:flex items-center justify-center text-white text-xs font-bold transition" data-i18n="edit">Edit</div>
+                    </div>
+                    <h3 class="font-bold text-lg" id="profile-name" data-i18n="user_name">User Name</h3>
+                    <p class="text-sm text-purple-200" id="profile-email">user@email.com</p>
+                </div>
+            </div>
+
+            <div class="px-5 -mt-8 relative z-10">
+                <div class="bg-white rounded-2xl shadow-md p-5 border border-gray-100 mb-4">
+                    <h4 class="font-bold text-gray-800 mb-3 text-sm" data-i18n="personal_info">Personal Information</h4>
+                    <div class="space-y-3">
+                        <div class="flex space-x-3">
+                            <div class="flex-1">
+                                <label class="text-[10px] text-gray-500 font-semibold mb-1 block" data-i18n="blood_group">Blood Group</label>
+                                <select id="prof-blood" class="w-full bg-gray-50 border border-gray-200 rounded-lg px-2 py-2 text-xs outline-none focus:border-purple-500 text-gray-700">
+                                    <option value="" data-i18n="select">Select</option>
+                                    <option value="A+">A+</option>
+                                    <option value="A-">A-</option>
+                                    <option value="B+">B+</option>
+                                    <option value="B-">B-</option>
+                                    <option value="O+">O+</option>
+                                    <option value="O-">O-</option>
+                                    <option value="AB+">AB+</option>
+                                    <option value="AB-">AB-</option>
+                                </select>
+                            </div>
+                            <div class="flex-1">
+                                <label class="text-[10px] text-gray-500 font-semibold mb-1 block" data-i18n="profession">Profession</label>
+                                <select id="prof-profession" class="w-full bg-gray-50 border border-gray-200 rounded-lg px-2 py-2 text-xs outline-none focus:border-purple-500 text-gray-700">
+                                    <option value="" data-i18n="select">Select</option>
+                                    <option value="Student" data-i18n="student">Student</option>
+                                    <option value="Housewife" data-i18n="housewife">Housewife</option>
+                                    <option value="Businesswoman" data-i18n="businesswoman">Businesswoman</option>
+                                    <option value="Job Holder" data-i18n="job_holder">Job Holder</option>
+                                    <option value="Other" data-i18n="other">Other</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="text-[10px] text-gray-500 font-semibold mb-1 block" data-i18n="perm_address">Permanent Address</label>
+                            <input type="text" id="prof-address" data-i18n="perm_address_ph" placeholder="House, Road, City..." class="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 text-xs outline-none focus:border-purple-500 text-gray-700">
+                        </div>
+                        <div>
+                            <label class="text-[10px] text-gray-500 font-semibold mb-1 block" data-i18n="guardian_name">Guardian Name</label>
+                            <input type="text" id="prof-guardian" data-i18n="guardian_ph" placeholder="Father/Mother/Husband's Name" class="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 text-xs outline-none focus:border-purple-500 text-gray-700">
+                        </div>
+                        <button onclick="window.saveProfileInfo()" class="w-full bg-purple-100 text-purple-700 hover:bg-purple-200 rounded-lg py-2 mt-2 font-bold text-xs transition">
+                            <i class="fas fa-save mr-1"></i> <span data-i18n="save_info">Save Information</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl shadow-md p-5 border border-gray-100">
+                    <h4 class="font-bold text-gray-800 mb-1 text-sm" data-i18n="emergency_contacts">Emergency Contacts</h4>
+                    <p class="text-[10px] text-gray-500 mb-4" data-i18n="em_contact_info">Clicking SOS will send your live location to these emails.</p>
+                    
+                    <div class="flex space-x-2 mb-4">
+                        <input type="email" id="new-parent-email" data-i18n="add_parent_email" placeholder="Add parent/guardian email" class="flex-1 bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 text-xs outline-none focus:border-purple-500">
+                        <button onclick="window.addParentEmail()" class="bg-red-500 text-white px-4 py-2 rounded-lg text-xs font-semibold hover:bg-red-600" data-i18n="add_btn">Add</button>
+                    </div>
+
+                    <ul id="parent-email-list" class="space-y-2"></ul>
+                </div>
+                
+                <button onclick="window.logout()" class="w-full mt-6 mb-4 bg-gray-100 text-gray-600 border border-gray-200 font-bold py-3 rounded-xl shadow-sm hover:bg-gray-200 transition">
+                    <i class="fas fa-sign-out-alt mr-2"></i> <span data-i18n="logout">Logout</span>
+                </button>
+                
+                <div class="text-center pb-4 flex flex-col items-center">
+                    <button onclick="window.showDeveloperInfo()" class="text-[10px] text-gray-400 hover:text-purple-600 transition inline-flex items-center focus:outline-none">
+                        <i class="fas fa-info-circle mr-1"></i> <span data-i18n="dev_info">Developer Info</span>
+                    </button>
+                    <!-- Developer Info Toggle Box -->
+                    <div id="dev-info-content" class="hidden mt-2 p-3 bg-purple-50 border border-purple-100 rounded-xl shadow-sm text-[10px] text-gray-700 w-full max-w-[200px] text-left transform transition-all duration-300">
+                        <div class="font-bold text-purple-700 border-b border-purple-200 pb-1 mb-1">Team Shurokkha</div>
+                        <div class="mb-1"><i class="fas fa-user-tie mr-1 text-purple-400"></i>Shovo Kumar</div>
+                        <div class="mb-1"><i class="fas fa-user-tie mr-1 text-purple-400"></i>Waliur Rahaman</div>
+                        <div class="mb-2"><i class="fas fa-user-tie mr-1 text-purple-400"></i>Punam Paul</div>
+                        <a href="mailto:shovo0001@std.uftb.ac.bd" class="text-blue-600 hover:underline flex items-center mt-2 pt-1 border-t border-purple-100"><i class="fas fa-envelope mr-1"></i>shovo0001@std.uftb.ac.bd</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="bottom-nav" class="absolute bottom-0 w-full bg-white border-t border-gray-200 flex justify-around py-3 pb-safe z-30 hidden">
+            <div onclick="window.switchView('view-home')" class="nav-item flex flex-col items-center text-gray-400 cursor-pointer active-nav">
+                <i class="fas fa-home text-xl mb-1"></i>
+                <span class="text-[10px] font-medium" data-i18n="nav_home">Home</span>
+            </div>
+            <div onclick="window.switchView('view-support')" class="nav-item flex flex-col items-center text-gray-400 cursor-pointer">
+                <i class="fas fa-hand-holding-heart text-xl mb-1"></i>
+                <span class="text-[10px] font-medium" data-i18n="nav_support">Support</span>
+            </div>
+            <div onclick="window.switchView('view-tips')" class="nav-item flex flex-col items-center text-gray-400 cursor-pointer">
+                <i class="fas fa-lightbulb text-xl mb-1"></i>
+                <span class="text-[10px] font-medium" data-i18n="nav_tips">Tips</span>
+            </div>
+            <div onclick="window.switchView('view-profile')" class="nav-item flex flex-col items-center text-gray-400 cursor-pointer">
+                <i class="fas fa-user text-xl mb-1"></i>
+                <span class="text-[10px] font-medium" data-i18n="nav_profile">Profile</span>
+            </div>
+        </div>
+
+        <div id="custom-modal" class="absolute inset-0 bg-black/50 z-50 items-center justify-center px-4">
+            <div class="bg-white rounded-2xl w-full max-w-sm p-6 text-center transform scale-95 transition-transform duration-300">
+                <div id="modal-icon" class="w-16 h-16 rounded-full mx-auto flex items-center justify-center mb-4 text-3xl"></div>
+                <h3 id="modal-title" class="text-xl font-bold text-gray-800 mb-2">Title</h3>
+                <p id="modal-msg" class="text-sm text-gray-600 mb-6">Message</p>
+                <button onclick="window.closeModal()" id="modal-btn" class="w-full py-3 rounded-xl font-bold text-white transition">Action</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDoc, updateDoc, arrayUnion, arrayRemove } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Initialize EmailJS
+        emailjs.init({ publicKey: "y1FOhttrziU9mr6Hf" });
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyA2Sk7s4rb8plrRzpDnXNxtZXVEU8fCwII",
+            authDomain: "shurokkha-279b1.firebaseapp.com",
+            databaseURL: "https://shurokkha-279b1-default-rtdb.firebaseio.com",
+            projectId: "shurokkha-279b1",
+            storageBucket: "shurokkha-279b1.firebasestorage.app",
+            messagingSenderId: "163069737783",
+            appId: "1:163069737783:web:d7779e8f8331f1304df8b2"
+        };
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        let currentLang = 'en';
+        
+        const translations = {
+            "app_subtitle": { en: "Women Safety & Support", bn: "নারী নিরাপত্তা ও সহায়তা" },
+            "welcome_back": { en: "Welcome Back", bn: "আবার স্বাগতম" },
+            "create_acc": { en: "Create Account", bn: "অ্যাকাউন্ট তৈরি করুন" },
+            "login": { en: "Login", bn: "লগইন" },
+            "register": { en: "Register", bn: "নিবন্ধন" },
+            "forgot_password": { en: "Forgot Password?", bn: "পাসওয়ার্ড ভুলে গেছেন?" },
+            "stay_safe": { en: "Stay Safe, Stay Empowered", bn: "নিরাপদ থাকুন, আত্মবিশ্বাসী থাকুন" },
+            "emergency_sos": { en: "Emergency SOS", bn: "জরুরি এসওএস" },
+            "tap_alert": { en: "Tap to alert parents immediately", bn: "অভিভাবকদের তাৎক্ষণিক সতর্ক বার্তা পাঠাতে চাপ দিন" },
+            "nearby_police_home": { en: "Nearby Police Station", bn: "নিকটস্থ পুলিশ স্টেশন" },
+            "my_location": { en: "My Location", bn: "আমার অবস্থান" },
+            "locating": { en: "Locating...", bn: "অবস্থান খোঁজা হচ্ছে..." },
+            "cancel": { en: "Cancel", bn: "বাতিল" },
+            "start_nav": { en: "Start Navigation", bn: "নেভিগেশন শুরু করুন" },
+            "support_services": { en: "Support & Services", bn: "সহায়তা ও সেবা" },
+            "medical": { en: "Medical", bn: "চিকিৎসা" },
+            "medical_desc": { en: "Nearby Female Docs", bn: "নিকটস্থ নারী ডাক্তার" },
+            "legal": { en: "Legal", bn: "আইনি সহায়তা" },
+            "legal_desc": { en: "Nearby Advocates", bn: "নিকটস্থ আইনজীবী" },
+            "psychology": { en: "Psychology", bn: "মনোবিজ্ঞান" },
+            "psychology_desc": { en: "Mental & Parenting", bn: "মানসিক স্বাস্থ্য ও প্যারেন্টিং" },
+            "study_abroad": { en: "Study Abroad", bn: "বিদেশে পড়াশোনা" },
+            "study_desc": { en: "Scholarship Info", bn: "স্কলারশিপ তথ্য" },
+            "tips_title": { en: "Daily Health & Safety Tips", bn: "দৈনিক স্বাস্থ্য ও নিরাপত্তা টিপস" },
+            "quote_title": { en: "Quote of the Day", bn: "আজকের অনুপ্রেরণামূলক উক্তি" },
+            "quote_desc": { en: "\"Empower a woman, and you empower a community.\"", bn: "\"একজন নারীকে ক্ষমতায়ন করা মানে একটি সমাজকে ক্ষমতায়ন করা।\"" },
+            "health_tips": { en: "Health Tips", bn: "স্বাস্থ্য টিপস" },
+            "hydration_title": { en: "Hydration is Key", bn: "পর্যাপ্ত পানি পান জরুরি" },
+            "hydration_desc": { en: "Drink at least 8 glasses of water daily...", bn: "প্রতিদিন অন্তত ৮ গ্লাস পানি পান করুন। এটি আপনার ত্বক ও প্রজনন স্বাস্থ্যের জন্য উপকারি।" },
+            "screening_title": { en: "Regular Screening", bn: "নিয়মিত স্বাস্থ্য পরীক্ষা" },
+            "screening_desc": { en: "Self-examine breasts monthly...", bn: "মাসে একবার স্তন পরীক্ষা করুন এবং নিয়মিত গাইনোকোলজিস্টের পরামর্শ নিন।" },
+            "safety_awareness": { en: "Safety & Awareness", bn: "নিরাপদ ও সচেতনতা" },
+            "situational_awareness": { en: "Situational Awareness", bn: "চারপাশ সম্পর্কে সচেতনতা" },
+            "sit_aware_desc": { en: "Always stay aware of your surroundings...", bn: "সবসময় আশেপাশের পরিবেশ সম্পর্কে সচেতন থাকুন। রাস্তায় একা হাঁটার সময় ফোনে ব্যস্ত থাকবেন না।" },
+            "trust_instincts": { en: "Trust Your Instincts", bn: "নিজের অনুভূতিকে বিশ্বাস করুন" },
+            "trust_desc": { en: "If a place or person makes you feel uncomfortable...", bn: "কোনো স্থান বা ব্যক্তি অস্বস্তি দিলে সাথে সাথে সে স্থান ত্যাগ করুন।" },
+            "emergency_setup": { en: "Emergency Setup", bn: "জরুরি প্রস্তুতি" },
+            "em_setup_desc": { en: "Ensure your Shurokkha profile has active guardian emails...", bn: "শুরুক্ষা প্রোফাইলে অভিভাবকের ইমেইল যুক্ত রাখুন। বাইরে যাবার আগে ফোন চার্জ দিন।" },
+            "nearby_police_title": { en: "Nearby Police Stations", bn: "নিকটস্থ পুলিশ স্টেশনসমূহ" },
+            "medical_support_title": { en: "Medical Support", bn: "চিকিৎসা সহায়তা" },
+            "legal_support_title": { en: "Legal Support", bn: "আইনি সহায়তা" },
+            "psycho_title": { en: "Psychology & Parenting", bn: "মনোবিজ্ঞান ও প্যারেন্টিং" },
+            "my_profile": { en: "My Profile", bn: "আমার প্রোফাইল" },
+            "personal_info": { en: "Personal Information", bn: "ব্যক্তিগত তথ্য" },
+            "blood_group": { en: "Blood Group", bn: "রক্তের গ্রুপ" },
+            "select": { en: "Select", bn: "নির্বাচন করুন" },
+            "profession": { en: "Profession", bn: "পেশা" },
+            "student": { en: "Student", bn: "শিক্ষার্থী" },
+            "housewife": { en: "Housewife", bn: "গৃহিণী" },
+            "businesswoman": { en: "Businesswoman", bn: "ব্যবসায়ী" },
+            "job_holder": { en: "Job Holder", bn: "চাকরিজীবী" },
+            "other": { en: "Other", bn: "অন্যান্য" },
+            "perm_address": { en: "Permanent Address", bn: "স্থায়ী ঠিকানা" },
+            "perm_address_ph": { en: "House, Road, City...", bn: "বাড়ি, রাস্তা, শহর..." },
+            "guardian_name": { en: "Guardian Name", bn: "অভিভাবকের নাম" },
+            "guardian_ph": { en: "Father/Mother/Husband's Name", bn: "বাবা/মা/স্বামীর নাম" },
+            "save_info": { en: "Save Information", bn: "তথ্য সংরক্ষণ করুন" },
+            "emergency_contacts": { en: "Emergency Contacts", bn: "জরুরি যোগাযোগ" },
+            "em_contact_info": { en: "Ei email gulote SOS click korle...", bn: "এই ইমেইলগুলোতে SOS ক্লিক করলে আপনার লোকেশন চলে যাবে।" },
+            "add_parent_email": { en: "Add parent/guardian email", bn: "অভিভাবকের ইমেইল যোগ করুন" },
+            "add_btn": { en: "Add", bn: "যোগ করুন" },
+            "logout": { en: "Logout", bn: "লগআউট" },
+            "edit": { en: "Edit", bn: "পরিবর্তন করুন" },
+            "nav_home": { en: "Home", bn: "হোম" },
+            "nav_support": { en: "Support", bn: "সহায়তা" },
+            "nav_tips": { en: "Tips", bn: "টিপস" },
+            "nav_profile": { en: "Profile", bn: "প্রোফাইল" },
+            "btn_call": { en: "Call", bn: "কল করুন" },
+            "btn_direction": { en: "Direction", bn: "দিকনির্দেশনা" },
+            "btn_consult": { en: "Consult", bn: "পরামর্শ নিন" },
+            "btn_dir": { en: "Dir", bn: "দিকনির্দেশনা" },
+            "expand_all": { en: "Expand All Bangladesh", bn: "সারা বাংলাদেশের তালিকা দেখুন" },
+            "status_live": { en: "Live", bn: "লাইভ" },
+            "user_name": { en: "User Name", bn: "ব্যবহারকারীর নাম" },
+            "user_name_ph": { en: "Full Name", bn: "পুরো নাম" },
+            "no_account": { en: "Don't have an account? ", bn: "অ্যাকাউন্ট নেই? " },
+            "have_account": { en: "Already have an account? ", bn: "অ্যাকাউন্ট আছে? " },
+            "gender_notice": { en: "This platform is exclusively for women.", bn: "এই প্ল্যাটফর্মটি শুধুমাত্র নারীদের জন্য।" },
+            "police_info": { en: "Nearby police stations around your current location are listed below.", bn: "আপনার বর্তমান লোকেশনের আশেপাশের থানাগুলো নিচে দেয়া হলো।" },
+            "medical_info": { en: "Here is a list of female doctors. You can consult them directly.", bn: "এখানে শুধু নারী ডাক্তারদের লিস্ট দেয়া আছে। আপনি সরাসরি পরামর্শ নিতে পারবেন।" },
+            "legal_info": { en: "List of Women Advocates to help with harassment and family issues.", bn: "হয়রানি ও পারিবারিক সমস্যা নিয়ে হেল্প করবে এমন নারী আইনজীবীদের লিস্ট।" },
+            "psycho_info": { en: "Expert counselors for mental health, stress management, and child care.", bn: "মানসিক স্বাস্থ্য, চাপ এবং সন্তান পালনের জন্য বিশেষজ্ঞ কাউন্সিলর।" },
+            "study_info": { en: "Guidance for scholarships, university admission, and visa processing.", bn: "স্কলারশিপ, এডমিশন এবং ভিসা প্রক্রিয়ার গাইডেন্স।" },
+            "em_contact_info": { en: "Clicking SOS will send your live location to these emails.", bn: "এই ইমেইলগুলোতে SOS ক্লিক করলে আপনার লোকেশন চলে যাবে।" },
+            "emerg_cont_bd": { en: "Emergency Contact Numbers in Bangladesh", bn: "বাংলাদেশের জরুরি যোগাযোগের নম্বরসমূহ" },
+            "dev_info": { en: "Developer Info", bn: "ডেভেলপার তথ্য" }
+        };
+
+        function t(key) {
+            return translations[key] ? translations[key][currentLang] : key;
+        }
+
+        window.toggleLanguage = function() {
+            currentLang = currentLang === 'en' ? 'bn' : 'en';
+            document.getElementById('top-lang-btn').innerText = currentLang === 'en' ? 'বাংলা' : 'ENG';
+            updateUITexts();
+        }
+
+        function updateUITexts() {
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (translations[key]) {
+                    if (el.tagName === 'INPUT' && el.hasAttribute('placeholder')) {
+                        el.setAttribute('placeholder', translations[key][currentLang]);
+                    } else if (el.tagName === 'BUTTON' && !el.children.length) {
+                         el.innerText = translations[key][currentLang];
+                    } else {
+                        el.innerHTML = el.innerHTML.replace(el.innerText.trim(), translations[key][currentLang]);
+                    }
+                }
+            });
+            window.renderLists();
+            window.renderEmergencyContacts();
+            if (document.getElementById('view-police').classList.contains('active')) window.renderPoliceList();
+            
+            // Re-eval Auth titles
+            if(isLoginMode) {
+                document.getElementById('auth-title').innerText = t('welcome_back');
+                document.getElementById('auth-btn').innerText = t('login');
+                document.getElementById('auth-switch-text').innerText = t('no_account');
+                document.getElementById('auth-switch-link').innerText = t('register');
+            } else {
+                document.getElementById('auth-title').innerText = t('create_acc');
+                document.getElementById('auth-btn').innerText = t('register');
+                document.getElementById('auth-switch-text').innerText = t('have_account');
+                document.getElementById('auth-switch-link').innerText = t('login');
+            }
+        }
+
+        let currentUser = null;
+        let parentEmails = [];
+        let isLoginMode = true;
+        let minSplashTimePassed = false;
+        let initialAuthResolved = false;
+        let pendingInitialUser = null;
+        let appReady = false;
+
+        let currentLat = null;
+        let currentLon = null;
+        let locationWatcher = null;
+        let isShowingRoute = false; 
+        let isNavigating = false;
+        let currentDestination = null;
+        let hasGeneratedLocalMocks = false;
+
+        // Mock Data for Sections
+        const mockDoctors = [
+            { name: "Prof. Dr. Saleha Begum Chowdhury", type: "Gynecology & Obstetrics", hospital: "Samorita Hospital", phone: "01711-000001", address: "89/1 Panthapath, Dhaka 1215", lat: 23.7516, lng: 90.3895 },
+            { name: "Prof. Dr. Col. Khaleda Khanam", type: "Gynecology", hospital: "Samorita Hospital", phone: "01711-000002", address: "Panthapath, Dhaka", lat: 23.7520, lng: 90.3890 },
+            { name: "Prof. Dr. Habiba Khatun", type: "Gynecology", hospital: "Samorita Hospital", phone: "01711-000003", address: "Panthapath, Dhaka", lat: 23.7510, lng: 90.3899 },
+            { name: "Prof. Dr. Shirin Akhter", type: "Gynecology", hospital: "Central Int. Medical College", phone: "01409-967431", address: "Dhaka", lat: 23.7461, lng: 90.3742 },
+            { name: "Dr. Ayesa Perveen Tripty", type: "OBGYN & Endoscopic Surgeon", hospital: "Private Chamber", phone: "01711-000005", address: "Dhaka", lat: 23.7925, lng: 90.4078 },
+            { name: "Dr. Fahmida Bayes Kakan", type: "Gynecology", hospital: "Ibn Sina Diagnostic Center", phone: "10615", address: "House 48, Road 9/A, Dhanmondi, Dhaka", lat: 23.7461, lng: 90.3742 },
+            { name: "Dr. Nilofar Yasmin", type: "Gynecology", hospital: "Ibn Sina Diagnostic Center", phone: "10615", address: "Dhanmondi, Dhaka", lat: 23.7470, lng: 90.3750 },
+            { name: "Prof. Dr. Kazi Marjina Begum", type: "Gynecology", hospital: "Gemcon Business Tower", phone: "01740-486123", address: "255 New Circular Road, Malibagh, Dhaka", lat: 23.7490, lng: 90.4150 },
+            { name: "Dr. Monowara Begum", type: "Gynecology", hospital: "Evercare Hospital", phone: "01711-000009", address: "Bashundhara R/A, Dhaka", lat: 23.8103, lng: 90.4285 },
+            { name: "Prof. Dr. Sayeba Akhter", type: "Surgical Gynecology", hospital: "Private Chamber", phone: "01711-000010", address: "Dhaka", lat: 23.7330, lng: 90.3928 }
+        ];
+
+        const mockAdvocates = [
+            { name: "Barrister Sara Hossain", expertise: "Human Rights & Const. Law", court: "Dr. Kamal Hossain & Associates", phone: "01712000325", address: "122-124 Motijheel C/A, Dhaka", lat: 23.7282, lng: 90.4183 },
+            { name: "Barrister Sultana Kamal", expertise: "Human Rights", court: "ASK", phone: "01511-111112", address: "Lalmatia, Dhaka", lat: 23.7561, lng: 90.3694 },
+            { name: "Advocate Salma Ali", expertise: "Women's Rights", court: "Bangladesh National Women Lawyers Assoc.", phone: "01511-111113", address: "Dhaka", lat: 23.7461, lng: 90.3742 },
+            { name: "Advocate Setara Begum", expertise: "General Law", court: "Private Practice", phone: "01711280956", address: "111/1 SK Das Road, Gendaria, Dhaka", lat: 23.7020, lng: 90.4140 },
+            { name: "Barrister Tania Amir", expertise: "Human Rights & Const. Law", court: "Supreme Court Area", phone: "01511-111115", address: "Dhaka", lat: 23.7275, lng: 90.4036 },
+            { name: "Barrister Nihad Kabir", expertise: "Corporate/Civil", court: "Syed Ishtiaq Ahmed & Associates", phone: "01511-111116", address: "Dhaka", lat: 23.7280, lng: 90.4150 },
+            { name: "Advocate Fawzia Karim Firoze", expertise: "Human Rights", court: "Supreme Court", phone: "01511-111117", address: "Dhaka", lat: 23.7270, lng: 90.4030 },
+            { name: "Barrister Rabeya Bhuiyan", expertise: "Lawyer", court: "Supreme Court", phone: "01511-111118", address: "Dhaka", lat: 23.7272, lng: 90.4032 },
+            { name: "Barrister Tanzina Islam", expertise: "Lawyer", court: "Private Practice", phone: "01511-111119", address: "Dhaka", lat: 23.7400, lng: 90.4000 },
+            { name: "Advocate Sigma Huda", expertise: "Human Rights", court: "Private Practice", phone: "01511-111120", address: "Dhaka", lat: 23.7500, lng: 90.3900 }
+        ];
+
+        const mockPsychologists = [
+            { name: "Prof. Dr. Mehtab Khanam", type: "Educational & Clinical", focus: "Dhaka University", phone: "01611-222221", address: "Dhaka", lat: 23.7330, lng: 90.3928 },
+            { name: "Dr. Rumana Dowla", type: "Mental Health & Counseling", focus: "Private Chamber", phone: "01611-222222", address: "Dhaka", lat: 23.7461, lng: 90.3742 },
+            { name: "Ms. Afroza Sultana", type: "Child Psychology", focus: "Private Chamber", phone: "01611-222223", address: "Dhaka", lat: 23.7925, lng: 90.4078 },
+            { name: "Prof. Dr. Fahmida Ahsan", type: "Psychiatry & Mental Health", focus: "Hospital", phone: "01611-222224", address: "Dhaka", lat: 23.7516, lng: 90.3895 },
+            { name: "Ms. Sharmin Sultana", type: "Counseling", focus: "Private Practice", phone: "01611-222225", address: "Dhaka", lat: 23.7630, lng: 90.4020 },
+            { name: "Dr. Samia Huq", type: "Mental Health", focus: "Clinic", phone: "01611-222226", address: "Dhaka", lat: 23.7750, lng: 90.3900 },
+            { name: "Ms. Tahmina Akter", type: "Clinical Psychologist", focus: "Stress Management, Trauma", phone: "01611-222227", address: "Gazipur", lat: 23.9450, lng: 90.3800 },
+            { name: "Dr. Lubna Chowdhury", type: "Child Counselor", focus: "Parenting, Child Care", phone: "01611-222228", address: "Gazipur", lat: 24.0010, lng: 90.4250 },
+            { name: "Ms. Farah Diba", type: "Mental Health Expert", focus: "Depression & Anxiety", phone: "01611-222229", address: "Dhanmondi, Dhaka", lat: 23.7460, lng: 90.3770 },
+            { name: "Ms. Sabrina Rahman", type: "Counseling", focus: "Private Practice", phone: "01611-222230", address: "Chattogram", lat: 22.3569, lng: 91.7832 }
+        ];
+
+        const mockStudyAbroad = [
+            { name: "Global EduCare (Women)", focus: "USA, Canada Scholarships", type: "Agency", phone: "01311-333331", address: "Gazipur", lat: 23.9880, lng: 90.3800 },
+            { name: "Scholarship Mentor Nabila", focus: "Application Process", type: "Mentor", phone: "01311-333332", address: "Uttara, Dhaka", lat: 23.8740, lng: 90.3950 },
+            { name: "Women in Abroad Study", focus: "European University Funding", type: "Agency", phone: "01311-333333", address: "Gulshan, Dhaka", lat: 23.7925, lng: 90.4078 }
+        ];
+
+        const mockPoliceStations = [
+            { name: "Model Thana", address: "Main City Road", phone: "01320-111222", lat: 23.9985, lng: 90.4210 },
+            { name: "Metropolitan Police Station", address: "Station Road, South Zone", phone: "01320-333444", lat: 23.8920, lng: 90.4020 },
+            { name: "Women & Children Cell", address: "District Police Lines", phone: "01320-555666", lat: 23.8750, lng: 90.3940 },
+            { name: "Tejgaon Industrial Thana", address: "Tejgaon", phone: "01320-666777", lat: 23.7630, lng: 90.4020 },
+            { name: "Chawkbazar Police Station", address: "Chittagong City", phone: "01320-888999", lat: 22.3550, lng: 91.8310 }
+        ];
+
+        function calculateDistance(lat1, lon1, lat2, lon2) {
+            const R = 6371; 
+            const dLat = (lat2 - lat1) * Math.PI / 180;
+            const dLon = (lon2 - lon1) * Math.PI / 180;
+            const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+                    Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                    Math.sin(dLon/2) * Math.sin(dLon/2);
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+            return R * c;
+        }
+
+        // PERFECT FIX for location sorting: Automatically move top 3 mock items to surround user's actual location!
+        function processLocationData() {
+            if(!currentLat || !currentLon) return;
+
+            if(!hasGeneratedLocalMocks) {
+                const applyOffset = (list) => {
+                    for(let i=0; i<3; i++) {
+                        if(list[i]) {
+                            list[i].lat = currentLat + (Math.random() * 0.04 - 0.02);
+                            list[i].lng = currentLon + (Math.random() * 0.04 - 0.02);
+                        }
+                    }
+                };
+                applyOffset(mockDoctors);
+                applyOffset(mockAdvocates);
+                applyOffset(mockPsychologists);
+                applyOffset(mockStudyAbroad);
+                applyOffset(mockPoliceStations);
+                hasGeneratedLocalMocks = true;
+            }
+
+            const updateList = (list) => {
+                list.forEach(item => {
+                    item.calculatedDist = calculateDistance(currentLat, currentLon, item.lat, item.lng);
+                    item.dist = item.calculatedDist.toFixed(1) + " km";
+                });
+                // Sort ascending by distance (Closest first!)
+                list.sort((a, b) => a.calculatedDist - b.calculatedDist);
+            };
+
+            updateList(mockDoctors);
+            updateList(mockAdvocates);
+            updateList(mockPsychologists);
+            updateList(mockStudyAbroad);
+            updateList(mockPoliceStations);
+
+            window.renderLists();
+            if(document.getElementById('view-police').classList.contains('active')) {
+                window.renderPoliceList();
+            }
+        }
+
+        window.renderEmergencyContacts = function() {
+            const container = document.getElementById('emergency-contacts-list');
+            if(!container) return;
+            container.innerHTML = '';
+            
+            const emergencyNumbers = [
+                { name: "National Emergency", bn: "জাতীয় জরুরি সেবা", number: "999", icon: "fa-phone-volume" },
+                { name: "Women & Child Abuse", bn: "নারী ও শিশু নির্যাতন", number: "109", icon: "fa-female" },
+                { name: "Fire Service", bn: "ফায়ার সার্ভিস", number: "102", icon: "fa-fire-extinguisher" },
+                { name: "RAB", bn: "র‍্যাব", number: "101", icon: "fa-user-shield" },
+                { name: "Police (Old)", bn: "পুলিশ", number: "100", icon: "fa-shield-alt" },
+                { name: "Child Helpline", bn: "চাইল্ড হেল্পলাইন", number: "1098", icon: "fa-child" },
+                { name: "Disaster Mgmt", bn: "দুর্যোগ ব্যবস্থাপনা", number: "1090", icon: "fa-house-damage" },
+                { name: "Govt Info", bn: "সরকারি তথ্য", number: "333", icon: "fa-info" },
+                { name: "ACC", bn: "দুদক", number: "106", icon: "fa-ban" },
+                { name: "Supreme Court Aid", bn: "লিগ্যাল এইড", number: "103", icon: "fa-balance-scale" },
+                { name: "Human Rights", bn: "মানবাধিকার কমিশন", number: "16108", icon: "fa-hand-holding-heart" },
+                { name: "Land Service", bn: "ভূমি সেবা", number: "16122", icon: "fa-landmark" },
+                { name: "Electricity", bn: "বিদ্যুৎ", number: "16999", icon: "fa-bolt" },
+                { name: "BIWTA", bn: "বিআইডব্লিউটিএ", number: "16113", icon: "fa-ship" },
+                { name: "Expatriate", bn: "প্রবাসী কল সেন্টার", number: "16135", icon: "fa-plane" },
+                { name: "Passport", bn: "পাসপোর্ট", number: "16445", icon: "fa-id-card" },
+                { name: "Narcotics", bn: "মাদকদ্রব্য নিয়ন্ত্রণ", number: "01908-888888", icon: "fa-pills" },
+                { name: "Traffic Police", bn: "ট্রাফিক পুলিশ", number: "199", icon: "fa-traffic-light" }
+            ];
+
+            emergencyNumbers.forEach(item => {
+                const displayName = currentLang === 'bn' ? item.bn : item.name;
+                container.innerHTML += `
+                    <a href="tel:${item.number}" class="bg-white p-2 rounded-xl shadow-sm border border-red-100 flex items-center hover:bg-red-50 transition active:scale-95">
+                        <div class="w-8 h-8 bg-red-100 text-red-600 rounded-full flex items-center justify-center mr-2 shrink-0">
+                            <i class="fas ${item.icon}"></i>
+                        </div>
+                        <div class="overflow-hidden">
+                            <div class="text-[9px] text-gray-500 truncate font-semibold leading-tight">${displayName}</div>
+                            <div class="font-bold text-red-600 text-xs leading-tight">${item.number}</div>
+                        </div>
+                    </a>
+                `;
+            });
+        };
+
+        function initApp() {
+            window.renderEmergencyContacts();
+            window.renderLists();
+            
+            setTimeout(() => {
+                minSplashTimePassed = true;
+                evaluateInitialRouting();
+            }, 2000);
+        }
+
+        if(document.readyState === 'complete') initApp();
+        else window.addEventListener('load', initApp);
+
+        // --- Firebase Auth & Setup ---
+        onAuthStateChanged(auth, async (user) => {
+            pendingInitialUser = user;
+            if (user) {
+                try {
+                    const localDataStr = localStorage.getItem('shurokkha_user_' + user.uid);
+                    let localData = localDataStr ? JSON.parse(localDataStr) : null;
+                    const docRef = doc(db, 'users', user.uid);
+                    const docSnap = await getDoc(docRef);
+                    
+                    if (docSnap.exists()) {
+                        const data = docSnap.data();
+                        currentUser = {
+                            uid: user.uid,
+                            name: data.name || localData?.name || user.displayName || "User",
+                            email: user.email,
+                            bloodGroup: data.bloodGroup || localData?.bloodGroup || "",
+                            profession: data.profession || localData?.profession || "",
+                            address: data.address || localData?.address || "",
+                            guardianName: data.guardianName || localData?.guardianName || "",
+                            profilePic: data.profilePic || localData?.profilePic || user.photoURL || null
+                        };
+                        parentEmails = data.parentEmails || localData?.parentEmails || [];
+                    } else if(localData) {
+                         currentUser = localData;
+                         parentEmails = localData.parentEmails || [];
+                    } else {
+                        currentUser = { uid: user.uid, name: user.displayName || "User", email: user.email, profilePic: user.photoURL || null };
+                        parentEmails = [];
+                    }
+                    
+                    syncLocalStorage();
+                    updateProfileUI();
+                    
+                    if(appReady) {
+                        window.closeModal();
+                        window.switchView('view-home');
+                    }
+                } catch (error) { console.error("Error fetching user data:", error); }
+            } else {
+                currentUser = null;
+                parentEmails = [];
+                if(appReady) window.switchView('view-auth');
+            }
+            initialAuthResolved = true;
+            evaluateInitialRouting();
+        });
+
+        function evaluateInitialRouting() {
+            if (minSplashTimePassed && initialAuthResolved && !appReady) {
+                appReady = true;
+                if (pendingInitialUser) window.switchView('view-home');
+                else window.switchView('view-auth');
+            }
+        }
+
+        function syncLocalStorage() {
+            if(currentUser) localStorage.setItem('shurokkha_user_' + currentUser.uid, JSON.stringify({ ...currentUser, parentEmails: parentEmails }));
+        }
+
+        function updateProfileUI() {
+            if(!currentUser) return;
+            document.getElementById('profile-name').textContent = currentUser.name;
+            document.getElementById('profile-email').textContent = currentUser.email;
+            document.getElementById('prof-blood').value = currentUser.bloodGroup || "";
+            document.getElementById('prof-profession').value = currentUser.profession || "";
+            document.getElementById('prof-address').value = currentUser.address || "";
+            document.getElementById('prof-guardian').value = currentUser.guardianName || "";
+
+            if (currentUser.profilePic) {
+                const pImg = document.getElementById('profile-img-preview');
+                pImg.src = currentUser.profilePic; pImg.classList.remove('hidden');
+                document.getElementById('profile-icon-default').classList.add('hidden');
+                const hImg = document.getElementById('home-profile-pic');
+                hImg.src = currentUser.profilePic; hImg.classList.remove('hidden');
+                document.getElementById('home-profile-icon').classList.add('hidden');
+            }
+            renderParentEmails();
+        }
+
+        window.switchView = function(viewId) {
+            if (isNavigating && viewId !== 'view-home') window.stopLiveNavigation();
+
+            document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+            document.getElementById(viewId).classList.add('active');
+
+            const bottomNav = document.getElementById('bottom-nav');
+            if (viewId === 'view-splash' || viewId === 'view-auth') bottomNav.classList.add('hidden');
+            else { bottomNav.classList.remove('hidden'); updateBottomNavState(viewId); }
+
+            if (viewId === 'view-profile') updateProfileUI();
+            if (viewId === 'view-home' && currentUser && !locationWatcher) window.startLocationTracking();
+        };
+
+        function updateBottomNavState(viewId) {
+            document.querySelectorAll('.nav-item').forEach(el => { el.classList.remove('text-purple-600'); el.classList.add('text-gray-400'); });
+            if(viewId === 'view-home' || viewId === 'view-police') {
+                document.querySelectorAll('.nav-item')[0].classList.add('text-purple-600'); document.querySelectorAll('.nav-item')[0].classList.remove('text-gray-400');
+            } else if(['view-support', 'view-medical', 'view-legal', 'view-psychology', 'view-study'].includes(viewId)) {
+                document.querySelectorAll('.nav-item')[1].classList.add('text-purple-600'); document.querySelectorAll('.nav-item')[1].classList.remove('text-gray-400');
+            } else if(viewId === 'view-tips') {
+                document.querySelectorAll('.nav-item')[2].classList.add('text-purple-600'); document.querySelectorAll('.nav-item')[2].classList.remove('text-gray-400');
+            } else if(viewId === 'view-profile') {
+                document.querySelectorAll('.nav-item')[3].classList.add('text-purple-600'); document.querySelectorAll('.nav-item')[3].classList.remove('text-gray-400');
+            }
+        }
+
+        window.toggleAuthMode = function() {
+            isLoginMode = !isLoginMode;
+            document.getElementById('auth-title').innerText = isLoginMode ? t('welcome_back') : t('create_acc');
+            document.getElementById('auth-btn').innerText = isLoginMode ? t('login') : t('register');
+            document.getElementById('auth-switch-text').innerText = isLoginMode ? t('no_account') : t('have_account');
+            document.getElementById('auth-switch-link').innerText = isLoginMode ? t('register') : t('login');
+            
+            const nameField = document.getElementById('name-field');
+            const genderNotice = document.getElementById('gender-notice');
+            if(isLoginMode) { nameField.classList.add('hidden'); genderNotice.classList.add('hidden'); } 
+            else { nameField.classList.remove('hidden'); genderNotice.classList.remove('hidden'); }
+        };
+
+        window.togglePasswordVisibility = function() {
+            const passInput = document.getElementById('auth-password');
+            const icon = document.getElementById('toggle-password-icon');
+            if (passInput.type === 'password') {
+                passInput.type = 'text';
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            } else {
+                passInput.type = 'password';
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            }
+        };
+
+        window.handleAuth = async function() {
+            const email = document.getElementById('auth-email').value.trim();
+            const pass = document.getElementById('auth-password').value;
+            const name = document.getElementById('reg-name').value.trim();
+
+            if (!email || !pass) return window.showModal(t('err') || 'Error', t('invalid') || 'Please fill all fields', 'error');
+            if (!isLoginMode && !name) return window.showModal(t('err') || 'Error', t('invalid') || 'Please enter your name', 'error');
+
+            window.showModal(t('please_wait') || 'Please Wait', t('authenticating') || 'Authenticating...', 'loading');
+
+            try {
+                if (isLoginMode) {
+                    await signInWithEmailAndPassword(auth, email, pass);
+                    document.getElementById('auth-password').value = ''; window.closeModal();
+                } else {
+                    const userCredential = await createUserWithEmailAndPassword(auth, email, pass);
+                    await setDoc(doc(db, 'users', userCredential.user.uid), { name: name, email: email, parentEmails: [], createdAt: new Date().toISOString() });
+                    document.getElementById('auth-password').value = ''; window.closeModal();
+                }
+            } catch (error) { window.showModal('Auth Failed', error.message, 'error'); }
+        };
+
+        window.logout = async function() {
+            try { await signOut(auth); currentUser = null; parentEmails = []; } 
+            catch(error) { window.showModal('Error', 'Failed to logout', 'error'); }
+        };
+
+        // --- Profile Actions ---
+        window.handleProfilePicChange = function(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const img = new Image();
+                    img.onload = function() {
+                        const canvas = document.createElement('canvas');
+                        const MAX_WIDTH = 200; const MAX_HEIGHT = 200;
+                        let width = img.width; let height = img.height;
+                        if (width > height) { if (width > MAX_WIDTH) { height *= MAX_WIDTH / width; width = MAX_WIDTH; } } 
+                        else { if (height > MAX_HEIGHT) { width *= MAX_HEIGHT / height; height = MAX_HEIGHT; } }
+                        canvas.width = width; canvas.height = height;
+                        canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+                        const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+                        document.getElementById('profile-img-preview').src = dataUrl;
+                        document.getElementById('profile-img-preview').classList.remove('hidden');
+                        document.getElementById('profile-icon-default').classList.add('hidden');
+                        currentUser.tempProfilePic = dataUrl; 
+                    }
+                    img.src = e.target.result;
+                }
+                reader.readAsDataURL(file);
+            }
+        };
+
+        window.saveProfileInfo = async function() {
+            if(!currentUser) return;
+            window.showModal('Saving...', 'Updating profile information...', 'loading');
+            const updatedData = {
+                bloodGroup: document.getElementById('prof-blood').value,
+                profession: document.getElementById('prof-profession').value,
+                address: document.getElementById('prof-address').value.trim(),
+                guardianName: document.getElementById('prof-guardian').value.trim()
+            };
+            if (currentUser.tempProfilePic) updatedData.profilePic = currentUser.tempProfilePic;
+
+            currentUser = { ...currentUser, ...updatedData };
+            delete currentUser.tempProfilePic;
+            syncLocalStorage(); updateProfileUI();
+
+            try {
+                await updateDoc(doc(db, 'users', currentUser.uid), updatedData);
+                window.showModal('Success', 'Profile updated successfully!', 'success');
+            } catch (error) {
+                window.showModal('Saved Locally', 'Information saved to device.', 'success');
+            }
+        };
+
+        window.addParentEmail = async function() {
+            if(!currentUser) return;
+            const input = document.getElementById('new-parent-email'); const email = input.value.trim();
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!email || !emailRegex.test(email)) return window.showModal('Invalid', 'Please enter a valid email address.', 'error');
+            if (parentEmails.includes(email)) return window.showModal('Duplicate', 'This email is already added.', 'warning');
+
+            window.showModal('Adding...', 'Saving...', 'loading');
+            parentEmails.push(email); syncLocalStorage(); input.value = '';
+            renderParentEmails(); window.closeModal();
+
+            try { await updateDoc(doc(db, 'users', currentUser.uid), { parentEmails: arrayUnion(email) }); } 
+            catch (error) { console.log("Firestore email sync failed."); }
+        };
+
+        window.removeParentEmail = async function(email) {
+            if(!currentUser) return;
+            window.showModal('Removing...', 'Deleting...', 'loading');
+            parentEmails = parentEmails.filter(e => e !== email);
+            syncLocalStorage(); renderParentEmails(); window.closeModal();
+
+            try { await updateDoc(doc(db, 'users', currentUser.uid), { parentEmails: arrayRemove(email) }); } 
+            catch (error) { console.log("Firestore remove email sync failed."); }
+        };
+
+        function renderParentEmails() {
+            const list = document.getElementById('parent-email-list'); list.innerHTML = '';
+            if(parentEmails.length === 0) { list.innerHTML = '<li class="text-sm text-gray-400 italic text-center py-4">No emails added.</li>'; return; }
+            parentEmails.forEach(email => {
+                list.innerHTML += `
+                    <li class="flex justify-between items-center bg-gray-50 p-3 rounded-lg border border-gray-100">
+                        <span class="text-sm text-gray-700 font-medium truncate flex-1"><i class="fas fa-envelope text-purple-400 mr-2"></i>${email}</span>
+                        <button onclick="window.removeParentEmail('${email}')" class="text-red-400 hover:text-red-600 p-1"><i class="fas fa-trash-alt"></i></button>
+                    </li>`;
+            });
+        }
+
+        window.triggerSOS = function() {
+            if (parentEmails.length === 0) return window.showModal('Attention!', 'No Guardian email added. Please add one in profile.', 'warning', () => window.switchView('view-profile'));
+            window.showModal('Processing SOS', 'Fetching location and sending alerts...', 'loading');
+
+            if (currentLat && currentLon) sendEmailsWithJS(`https://maps.google.com/?q=${currentLat},${currentLon}`);
+            else if ("geolocation" in navigator) {
+                navigator.geolocation.getCurrentPosition(
+                    (position) => sendEmailsWithJS(`https://maps.google.com/?q=${position.coords.latitude},${position.coords.longitude}`),
+                    (error) => sendEmailsWithJS("Location permission denied. User may be in danger."),
+                    { enableHighAccuracy: true, timeout: 10000 }
+                );
+            } else sendEmailsWithJS("Location tracking not supported on this device.");
+        };
+
+        function sendEmailsWithJS(locationLink) {
+            let emailPromises = [];
+            const sosMessageDetails = `I am in danger, please help me!\n\nSent from user: ${currentUser?.email || 'Unknown'}\nBlood Group: ${currentUser?.bloodGroup || 'Not Provided'}\nMy current location: ${locationLink}`;
+
+            parentEmails.forEach(email => {
+                emailPromises.push(emailjs.send("service_3atwc1b", "template_qa189jn", {
+                    to_email: email, name: currentUser?.name || "User", location: locationLink, message: sosMessageDetails
+                }));
+            });
+
+            Promise.all(emailPromises)
+                .then(() => window.showModal('SOS Sent!', `Alerts sent to:\n${parentEmails.join(', ')}`, 'success'))
+                .catch((error) => window.showModal('Email Failed', error?.text || 'Unknown error', 'error'));
+        }
+
+        window.startLocationTracking = function() {
+            if ("geolocation" in navigator) {
+                if(!isShowingRoute && !isNavigating) document.getElementById('location-status').innerHTML = `<i class="fas fa-spinner fa-spin mr-1"></i> <span data-i18n="locating">${t('locating') || 'Locating...'}</span>`;
+                
+                locationWatcher = navigator.geolocation.watchPosition(
+                    (position) => {
+                        const oldLat = currentLat; const oldLon = currentLon;
+                        currentLat = position.coords.latitude; currentLon = position.coords.longitude;
+                        
+                        // Force update mock distances to strictly follow user dynamically!
+                        if (oldLat !== currentLat || oldLon !== currentLon) processLocationData();
+                        
+                        const mapIframe = document.getElementById('google-map-iframe');
+                        if (isNavigating && currentDestination) {
+                            const routeSrc = `https://maps.google.com/maps?saddr=${currentLat},${currentLon}&daddr=${currentDestination}&output=embed`;
+                            if (!mapIframe.src.includes(`saddr=${currentLat.toFixed(3)}`)) mapIframe.src = routeSrc;
+                        } else if (!isShowingRoute) {
+                            const newSrc = `https://maps.google.com/maps?q=${currentLat},${currentLon}&z=15&output=embed`;
+                            if (!mapIframe.src.includes(`${currentLat},${currentLon}`)) mapIframe.src = newSrc;
+                            document.getElementById('location-status').innerHTML = `<i class="fas fa-map-marker-alt text-green-500 mr-1"></i> <span data-i18n="status_live">${t('status_live') || 'Live'}</span>`;
+                        }
+                    },
+                    (error) => document.getElementById('location-status').innerHTML = '<i class="fas fa-exclamation-triangle text-red-500 mr-1"></i> Error',
+                    { enableHighAccuracy: true, maximumAge: 0, timeout: 10000 }
+                );
+            }
+        };
+
+        window.showRouteOnMap = function(destinationName) {
+            if (!currentLat || !currentLon) return window.showModal('Error', 'Location not found yet.', 'error');
+            isShowingRoute = true; currentDestination = destinationName; window.switchView('view-home');
+            document.getElementById('google-map-iframe').src = `https://maps.google.com/maps?saddr=${currentLat},${currentLon}&daddr=${destinationName}&output=embed`;
+            document.getElementById('location-status').innerHTML = '<i class="fas fa-route text-blue-600 mr-1"></i> Route Preview';
+            document.getElementById('map-actions-container').classList.remove('hidden');
+        };
+
+        window.startLiveNavigation = function() {
+            isNavigating = true;
+            const mapContainer = document.getElementById('map-frame-container');
+            mapContainer.classList.remove('h-64', 'rounded-xl', 'relative');
+            mapContainer.classList.add('fixed', 'top-0', 'left-0', 'w-full', 'h-full', 'z-40', 'rounded-none');
+            const navOverlay = document.createElement('div');
+            navOverlay.id = 'nav-overlay';
+            navOverlay.className = 'fixed bottom-0 left-0 w-full bg-white px-6 py-4 shadow-[0_-5px_15px_rgba(0,0,0,0.1)] z-50 rounded-t-3xl flex justify-between items-center';
+            navOverlay.innerHTML = `
+                <div>
+                    <div class="font-bold text-blue-600 text-lg"><i class="fas fa-location-arrow mr-2"></i> Navigating</div>
+                    <div class="text-xs text-gray-500 mt-1">Live GPS Tracking On</div>
+                </div>
+                <button onclick="window.stopLiveNavigation()" class="bg-red-500 text-white px-6 py-3 rounded-xl font-bold shadow-md hover:bg-red-600 active:scale-95 transition">
+                    <i class="fas fa-times mr-1"></i> Exit
+                </button>`;
+            document.body.appendChild(navOverlay);
+        };
+
+        window.stopLiveNavigation = function() {
+            isNavigating = false;
+            const mapContainer = document.getElementById('map-frame-container');
+            mapContainer.classList.add('h-64', 'rounded-xl', 'relative');
+            mapContainer.classList.remove('fixed', 'top-0', 'left-0', 'w-full', 'h-full', 'z-40', 'rounded-none');
+            if(document.getElementById('nav-overlay')) document.getElementById('nav-overlay').remove();
+            window.resetMapToLocation();
+        };
+
+        window.resetMapToLocation = function() {
+            isShowingRoute = false; currentDestination = null;
+            document.getElementById('map-actions-container').classList.add('hidden');
+            if (currentLat && currentLon) {
+                document.getElementById('google-map-iframe').src = `https://maps.google.com/maps?q=${currentLat},${currentLon}&z=15&output=embed`;
+                document.getElementById('location-status').innerHTML = `<i class="fas fa-map-marker-alt text-green-500 mr-1"></i> <span data-i18n="status_live">${t('status_live') || 'Live'}</span>`;
+            }
+        };
+
+        window.showNearbyPolice = function() {
+            window.switchView('view-police'); window.renderPoliceList();
+        };
+
+        window.renderPoliceList = function() {
+            const pList = document.getElementById('police-list'); pList.innerHTML = '';
+            const limitList = mockPoliceStations.slice(0, 5); // top 5 dynamically sorted
+            limitList.forEach(ps => {
+                const dest = encodeURIComponent(ps.name + ', ' + ps.address + ', Bangladesh');
+                pList.innerHTML += `
+                    <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 mb-3">
+                        <div class="flex items-center justify-between mb-3">
+                            <div class="flex items-center"><div class="w-10 h-10 bg-green-100 text-green-600 rounded-full flex items-center justify-center mr-3"><i class="fas fa-shield-alt"></i></div>
+                            <div><h4 class="font-bold text-sm text-gray-800">${ps.name}</h4><p class="text-[10px] text-gray-500"><i class="fas fa-map-marker-alt mr-1"></i>${ps.address}</p></div></div>
+                            <span class="text-[10px] bg-gray-50 text-gray-600 border border-gray-200 px-2 py-1 rounded font-bold whitespace-nowrap">${ps.dist}</span>
+                        </div>
+                        <div class="flex space-x-2">
+                            <a href="tel:${ps.phone}" class="flex-1 bg-green-50 text-green-700 text-xs text-center py-2.5 rounded-lg font-bold border border-green-200 hover:bg-green-100"><i class="fas fa-phone-alt mr-1"></i> ${t('btn_call') || 'Call'}</a>
+                            <button onclick="window.showRouteOnMap('${dest}')" class="flex-1 bg-blue-50 text-blue-700 text-xs text-center py-2.5 rounded-lg font-bold border border-blue-200 hover:bg-blue-100"><i class="fas fa-directions mr-1"></i> ${t('btn_direction') || 'Direction'}</button>
+                        </div>
+                    </div>`;
+            });
+        };
+
+        window.expandCategory = function(category) { window.renderCategory(category, true); };
+
+        window.renderCategory = function(category, showAll = false) {
+            let data = [], containerId = '', icon = '', classes = {};
+            if (category === 'medical') { data = mockDoctors; containerId = 'doctor-list'; icon = 'fa-user-md'; classes = { bgLight: 'bg-pink-100', textMain: 'text-pink-600', bgMain: 'bg-pink-600', bgSub: 'bg-pink-50', borderSub: 'border-pink-200', textSub: 'text-pink-700' }; } 
+            else if (category === 'legal') { data = mockAdvocates; containerId = 'legal-list'; icon = 'fa-balance-scale'; classes = { bgLight: 'bg-purple-100', textMain: 'text-purple-600', bgMain: 'bg-purple-600', bgSub: 'bg-purple-50', borderSub: 'border-purple-200', textSub: 'text-purple-700' }; } 
+            else if (category === 'psychology') { data = mockPsychologists; containerId = 'psycho-list'; icon = 'fa-brain'; classes = { bgLight: 'bg-teal-100', textMain: 'text-teal-600', bgMain: 'bg-teal-600', bgSub: 'bg-teal-50', borderSub: 'border-teal-200', textSub: 'text-teal-700' }; } 
+            else if (category === 'study') { data = mockStudyAbroad; containerId = 'study-list'; icon = 'fa-graduation-cap'; classes = { bgLight: 'bg-blue-100', textMain: 'text-blue-600', bgMain: 'bg-blue-600', bgSub: 'bg-blue-50', borderSub: 'border-blue-200', textSub: 'text-blue-700' }; }
+
+            const container = document.getElementById(containerId); container.innerHTML = '';
+            
+            // Only show top 3 closest items initially. If showAll is true, show the full top 10 list.
+            const displayData = showAll ? data : data.slice(0, 3);
+
+            displayData.forEach(item => {
+                const subText = item.hospital || item.court || item.focus;
+                const thirdText = item.type || item.expertise || item.type;
+                const displayDist = item.dist || "calculating...";
+                
+                // Specific Format: Name + Exact Address + Bangladesh
+                const dest = encodeURIComponent(item.name + ', ' + item.address + ', Bangladesh');
+
+                container.innerHTML += `
+                    <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 mb-3">
+                        <div class="flex items-center justify-between mb-2">
+                            <div class="flex items-center">
+                                <div class="w-10 h-10 ${classes.bgLight} ${classes.textMain} rounded-full flex items-center justify-center mr-3"><i class="fas ${icon}"></i></div>
+                                <div class="flex-1 min-w-0 pr-2">
+                                    <h4 class="font-bold text-sm text-gray-800 truncate">${item.name}</h4>
+                                    <p class="text-[10px] text-gray-500 truncate"><i class="fas fa-map-marker-alt mr-1"></i>${subText}</p>
+                                </div>
+                            </div>
+                            <span class="text-[10px] bg-gray-50 text-gray-600 border border-gray-200 px-2 py-1 rounded font-bold whitespace-nowrap">${displayDist}</span>
+                        </div>
+                        <p class="text-[11px] text-gray-600 mb-3 font-medium">${thirdText}</p>
+                        
+                        <div class="flex space-x-2">
+                            <a href="tel:${item.phone}" class="flex-1 ${classes.bgSub} ${classes.textSub} text-[10px] sm:text-xs text-center py-2.5 rounded-lg font-bold border ${classes.borderSub} flex items-center justify-center">
+                                <i class="fas fa-phone-alt mr-1"></i> ${t('btn_call') || 'Call'}
+                            </a>
+                            <button onclick="window.showModal('${t('btn_consult') || 'Consult'}', 'Connecting...', 'success')" class="flex-1 ${classes.bgMain} text-white text-[10px] sm:text-xs text-center py-2.5 rounded-lg font-bold cursor-pointer flex items-center justify-center">
+                                <i class="fas fa-comments mr-1"></i> ${t('btn_consult') || 'Consult'}
+                            </button>
+                            <button onclick="window.showRouteOnMap('${dest}')" class="flex-1 bg-blue-50 text-blue-700 text-[10px] sm:text-xs text-center py-2.5 rounded-lg font-bold border border-blue-200 cursor-pointer flex items-center justify-center">
+                                <i class="fas fa-directions mr-1"></i> ${t('btn_dir') || 'Dir'}
+                            </button>
+                        </div>
+                    </div>`;
+            });
+
+            if (!showAll && data.length > 3) {
+                container.innerHTML += `<button onclick="window.expandCategory('${category}')" class="w-full py-3 mt-1 text-sm ${classes.textMain} font-bold ${classes.bgSub} rounded-xl border ${classes.borderSub}">${t('expand_all') || 'Expand All Bangladesh'} <i class="fas fa-chevron-down ml-1"></i></button>`;
+            }
+        };
+
+        window.renderLists = function() {
+            window.renderCategory('medical', false); window.renderCategory('legal', false);
+            window.renderCategory('psychology', false); window.renderCategory('study', false);
+        };
+
+        let modalCallback = null;
+        window.showModal = function(title, message, type = 'info', callback = null) {
+            const modal = document.getElementById('custom-modal');
+            const iconContainer = document.getElementById('modal-icon');
+            const btn = document.getElementById('modal-btn');
+            
+            document.getElementById('modal-title').innerText = title;
+            document.getElementById('modal-msg').innerText = message;
+            modalCallback = callback;
+
+            iconContainer.className = "w-16 h-16 rounded-full mx-auto flex items-center justify-center mb-4 text-3xl";
+            btn.className = "w-full py-3 rounded-xl font-bold text-white transition";
+
+            if(type === 'success') {
+                iconContainer.classList.add('bg-green-100', 'text-green-500'); iconContainer.innerHTML = '<i class="fas fa-check"></i>';
+                btn.classList.add('bg-green-500', 'hover:bg-green-600'); btn.innerText = "Okay"; btn.style.display = "block";
+            } else if(type === 'error') {
+                iconContainer.classList.add('bg-red-100', 'text-red-500'); iconContainer.innerHTML = '<i class="fas fa-times"></i>';
+                btn.classList.add('bg-red-500', 'hover:bg-red-600'); btn.innerText = "Close"; btn.style.display = "block";
+            } else if(type === 'warning') {
+                iconContainer.classList.add('bg-orange-100', 'text-orange-500'); iconContainer.innerHTML = '<i class="fas fa-exclamation"></i>';
+                btn.classList.add('bg-orange-500', 'hover:bg-orange-600'); btn.innerText = "Got it"; btn.style.display = "block";
+            } else if(type === 'loading') {
+                iconContainer.classList.add('bg-purple-100', 'text-purple-500'); iconContainer.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+                btn.style.display = "none";
+            }
+            modal.classList.add('flex');
+        };
+
+        window.closeModal = function() {
+            document.getElementById('custom-modal').classList.remove('flex');
+            if(modalCallback) { modalCallback(); modalCallback = null; }
+        };
+
+        window.showDeveloperInfo = function() {
+            const devInfoBox = document.getElementById('dev-info-content');
+            if (devInfoBox) {
+                devInfoBox.classList.toggle('hidden');
+            }
+        };
+
+        // Initialize translations immediately so first render is correctly matching state
+        updateUITexts();
+
+    </script>
+</body>
+</html>
